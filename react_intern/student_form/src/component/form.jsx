@@ -18,6 +18,9 @@ const StudentForm = () => {
     gender: "",
   });
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCourse, setSelectedCourse] = useState("");
+
   // Sync students with localStorage
   useEffect(() => {
     localStorage.setItem("students", JSON.stringify(students));
@@ -72,6 +75,10 @@ const StudentForm = () => {
 
   // Delete selected student
   const handleDelete = (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this student?",
+    );
+    if (!confirmed) return;
     const updatedStudents = students.filter((student) => student.id !== id);
     setStudents(updatedStudents);
   };
@@ -90,9 +97,12 @@ const StudentForm = () => {
   const totalCourses = new Set(students.map((student) => student.course)).size;
 
   const filteredStudents = students.filter((student) => {
-    const nameMatch = student.name.toLowerCase();
-
-    return nameMatch;
+    const nameMatch = student.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
+    const courseMatch =
+      selectedCourse === "" || student.course === selectedCourse;
+    return nameMatch && courseMatch;
   });
   return (
     <div className="flex gap-6 p-6 w-full flex-col">
@@ -267,12 +277,18 @@ const StudentForm = () => {
           <input
             type="text"
             placeholder="Search by name..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full outline-none"
           />
         </div>
 
         <div className="w-full md:w-[48%] lg:w-[31%]">
-          <select className="w-full border outline-none border-gray-200 rounded-lg px-4 py-3 text-gray-500">
+          <select
+            value={selectedCourse}
+            onChange={(e) => setSelectedCourse(e.target.value)}
+            className="w-full border outline-none border-gray-200 rounded-lg px-4 py-3 text-gray-500"
+          >
             <option value="">All Courses</option>
             <option value="B.Tech">B.Tech</option>
             <option value="BBA">BBA</option>
